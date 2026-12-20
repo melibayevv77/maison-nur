@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MAISON NUR</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0F0E0D; --card: #1B1A17; --line: #33302B; --soft: #2C2619;
+    --gold: #C9A96A; --text: #F3EEE3; --muted: #A39B8E; --dark: #141210; --err: #E5705C;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Inter', Arial, sans-serif; }
+  button, input { font-family: inherit; }
+  svg { display: block; }
+  .serif { font-family: 'Playfair Display', Georgia, serif; font-weight: 700; }
+  main { padding: 16px 16px 110px; }
+  .muted { color: var(--muted); }
+  .gold { color: var(--gold); }
+  .eyebrow { color: var(--gold); font-size: 10px; font-weight: 600; letter-spacing: .06em; }
+  h1 { font-size: 28px; margin: 14px 0 12px; line-height: 1.15; }
+  h2 { font-size: 22px; margin: 22px 0 12px; }
+
+  /* шапка */
+  .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .logo { font-size: 21px; color: var(--gold); }
+  .round { width: 38px; height: 38px; border-radius: 19px; background: var(--card); border: 1px solid var(--line); color: var(--text); display: flex; align-items: center; justify-content: center; padding: 0; }
+  .top .group { display: flex; gap: 8px; }
+  .search { display: flex; align-items: center; gap: 10px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 0 12px; margin-bottom: 12px; color: var(--muted); }
+  .search input { flex: 1; background: none; border: 0; color: var(--text); font-size: 14px; padding: 13px 0; min-width: 0; }
+  .search input:focus { outline: none; }
+  .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 14px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex: none; border-radius: 17px; padding: 9px 15px; font-size: 12px; font-weight: 500; border: 1px solid var(--line); background: var(--card); color: var(--text); }
+  .chip.on { background: var(--gold); border-color: var(--gold); color: var(--dark); }
+
+  /* баннер, бренды */
+  .banner { display: flex; align-items: center; gap: 12px; background: var(--card); border: 1px solid var(--gold); border-radius: 20px; padding: 14px; }
+  .banner .t { flex: 1; }
+  .banner .t b { display: block; font-size: 20px; line-height: 1.2; margin: 8px 0 12px; }
+  .banner .go { color: var(--gold); font-size: 12px; font-weight: 600; }
+  .banner .pic { width: 116px; height: 150px; border-radius: 14px; flex: none; }
+  .brands { display: flex; justify-content: space-between; gap: 6px; }
+  .brand { background: none; border: 0; color: var(--text); font-size: 11px; font-weight: 500; text-align: center; padding: 0; width: 74px; }
+  .brand .ring { width: 62px; height: 62px; border-radius: 31px; border: 1.5px solid var(--gold); margin: 0 auto 6px; }
+
+  /* фото: если файла нет, показывается значок */
+  .pic { position: relative; background: #24221E; display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 30px; }
+  .pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 8px; position: relative; cursor: pointer; }
+  .card .pic { height: 160px; border-radius: 12px; font-size: 46px; }
+  .card .b { margin: 10px 2px 2px; }
+  .card .n { font-size: 15px; font-weight: 500; margin: 0 2px; }
+  .card .p { font-size: 12px; color: var(--muted); margin: 4px 2px 4px; }
+  .old { text-decoration: line-through; margin-left: 6px; font-size: 11px; color: var(--muted); }
+  .heart { position: absolute; top: 14px; right: 14px; width: 32px; height: 32px; border-radius: 16px; border: 0; background: rgba(15,14,13,.72); color: var(--text); display: flex; align-items: center; justify-content: center; padding: 0; }
+  .heart.on { color: var(--gold); }
+  .heart.on svg { fill: var(--gold); }
+  .empty { text-align: center; color: var(--muted); padding: 40px 10px; font-size: 14px; }
+
+  /* кнопки, поля */
+  .btn { width: 100%; border: 0; border-radius: 14px; padding: 16px; background: var(--gold); color: var(--dark); font-size: 15px; font-weight: 600; }
+  .btn.ghost { background: transparent; border: 1px solid var(--gold); color: var(--text); }
+  .btn.sm { width: auto; padding: 10px 14px; font-size: 12px; border-radius: 9px; }
+  input.f { width: 100%; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; color: var(--text); font-size: 14px; }
+  input.f:focus { outline: none; border-color: var(--gold); }
+  label.l { display: block; font-size: 12px; color: var(--muted); margin: 14px 0 6px; font-weight: 500; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .between { justify-content: space-between; }
+  .back { background: none; border: 0; color: var(--muted); font-size: 14px; font-weight: 500; padding: 0 0 6px; }
+
+  /* карточка товара */
+  #modal { position: fixed; inset: 0; background: var(--bg); overflow-y: auto; padding: 16px 16px 40px; display: none; z-index: 5; }
+  #modal.open { display: block; }
+  #modal .pic { height: 320px; border-radius: 20px; font-size: 90px; margin: 4px 0 14px; }
+  .sizes { display: flex; gap: 8px; flex-wrap: wrap; }
+  .size { min-width: 56px; padding: 13px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--text); font-size: 14px; font-weight: 600; }
+  .size.on { background: var(--gold); color: var(--dark); border-color: var(--gold); }
+
+  /* корзина */
+  .loy { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; margin-bottom: 14px; }
+  .bar { display: flex; gap: 6px; margin: 10px 0 8px; }
+  .bar i { flex: 1; height: 10px; border-radius: 5px; background: var(--line); }
+  .bar i.on { background: var(--gold); }
+  .item { display: flex; gap: 12px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 8px; margin-bottom: 10px; }
+  .item .pic { width: 58px; height: 70px; border-radius: 9px; font-size: 24px; flex: none; }
+  .item .info { flex: 1; min-width: 0; }
+  .item .nm { font-size: 13px; font-weight: 600; margin: 3px 0; }
+  .qty { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+  .qty button { width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font-size: 16px; padding: 0; }
+  .qty button.plus { background: var(--gold); border-color: var(--gold); color: var(--dark); }
+  .promo { display: flex; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 6px 6px 6px 14px; gap: 8px; margin-top: 6px; }
+  .promo.ok { border-color: var(--gold); }
+  .promo input { flex: 1; min-width: 0; background: none; border: 0; color: var(--text); font-size: 14px; }
+  .promo input:focus { outline: none; }
+  .choice { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 8px; font-size: 14px; }
+  .choice.on { border-color: var(--gold); background: var(--soft); }
+  .msg-ok { color: var(--gold); font-size: 13px; margin-top: 6px; }
+  .msg-bad { color: var(--err); font-size: 13px; margin-top: 8px; }
+  .sum div { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin: 4px 0; }
+  .sum .tot { color: var(--text); font-size: 18px; font-weight: 600; margin-top: 10px; }
+
+  /* акции, профиль */
+  .promo-card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-bottom: 10px; }
+  .promo-card.hot { border-color: var(--gold); }
+  .promo-card b { font-size: 16px; display: block; margin: 6px 0 4px; }
+  .set { display: flex; align-items: center; justify-content: space-between; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-bottom: 10px; font-size: 14px; font-weight: 500; width: 100%; color: var(--text); text-align: left; }
+  .toggle { width: 46px; height: 26px; border-radius: 13px; background: var(--line); position: relative; flex: none; border: 0; padding: 0; }
+  .toggle::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 10px; background: var(--text); transition: left .15s; }
+  .toggle.on { background: var(--gold); }
+  .toggle.on::after { left: 23px; }
+  .langs { display: flex; gap: 8px; margin-bottom: 10px; }
+  .langs span { flex: 1; text-align: center; padding: 12px 4px; border-radius: 10px; background: var(--card); border: 1px solid var(--line); font-size: 13px; font-weight: 600; }
+  .langs span.on { background: var(--gold); border-color: var(--gold); color: var(--dark); }
+
+  /* нижнее меню */
+  nav { position: fixed; left: 0; right: 0; bottom: 0; display: flex; background: var(--card); border-top: 1px solid var(--line); padding: 10px 6px calc(12px + env(safe-area-inset-bottom)); z-index: 4; }
+  nav button { flex: 1; background: none; border: 0; color: var(--muted); font-size: 11px; font-weight: 500; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0; position: relative; }
+  nav button.on { color: var(--gold); font-weight: 600; }
+  .badge { position: absolute; top: -5px; left: calc(50% + 6px); background: var(--gold); color: var(--dark); border-radius: 9px; font-size: 10px; font-weight: 600; padding: 1px 5px; }
+  #toast { position: fixed; left: 50%; bottom: 100px; transform: translateX(-50%); background: var(--gold); color: var(--dark); padding: 10px 18px; border-radius: 20px; font-size: 13px; font-weight: 600; opacity: 0; transition: opacity .25s; pointer-events: none; z-index: 9; white-space: nowrap; }
+  #toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<main id="view"></main>
+<div id="modal"></div>
+<nav id="nav"></nav>
+<div id="toast"></div>
+
+<script>
+// ---------- Настройки ----------
+const PROMO = 'NUR10', PROMO_PERCENT = 10, POST_COST = 30000, GOAL = 4;
+const tg = window.Telegram && window.Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+
+// Язык и шкала лояльности приходят из бота в адресе: ?lang=ru&lp=2
+const params = new URLSearchParams(location.search);
+const lang = params.get('lang') === 'uz' ? 'uz' : 'ru';
+const loyaltyPoints = Math.min(parseInt(params.get('lp') || '0', 10) || 0, GOAL);
+
+// ---------- Иконки (как в макете: тонкие линии) ----------
+const ic = (d, size = 22) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+const ICON = {
+  grid: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
+  bag: 'M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2',
+  tag: 'M20 12l-8 8-9-9V3h8zM7.5 7.5h.01',
+  user: 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21a8 8 0 0 1 16 0',
+  bell: 'M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0',
+  truck: 'M2 6h12v10H2zM14 10h4l4 4v2h-8M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',
+  search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4',
+  heart: 'M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z',
+  arrow: 'M9 6l6 6-6 6',
+};
+
+// ---------- Тексты ----------
+const I18N = {
+  ru: {
+    catalog: 'Каталог', cart: 'Корзина', promos: 'Акции', profile: 'Профиль', search: 'Поиск по брендам',
+    all: 'Все', outer: 'Верхняя', knit: 'Свитеры', trousers: 'Брюки',
+    winter: 'ЗИМНЯЯ КОЛЛЕКЦИЯ', bannerTitle: 'Скидка 30% на верхнюю одежду', look: 'Смотреть →',
+    brands: 'Бренды', news: 'Новинки', nothing: 'Ничего не найдено', favsTitle: 'Избранное',
+    emptyFavs: 'Отмечайте вещи сердечком, и они появятся здесь',
+    chooseSize: 'Выберите размер', pickSize: 'Сначала выберите размер', add: 'Добавить в корзину', added: 'Добавлено в корзину',
+    emptyCart: 'Корзина пока пуста. Выберите вещь в каталоге.', promo: 'Промокод', apply: 'Применить',
+    promoOk: 'Промокод применён: −10%', promoBad: 'Неверный промокод',
+    delivery: 'Доставка', pickup: 'Пункт выдачи, г. Ташкент — бесплатно', post: 'Почтой в другие города — 30 000 сум',
+    city: 'Город', address: 'Адрес или почтовое отделение', goods: 'Товары', discount: 'Скидка', deliveryCost: 'Доставка',
+    total: 'Итого', order: 'Оформить заказ', free: 'бесплатно', sum: 'сум',
+    needAddress: 'Укажите город и адрес доставки', openInBot: 'Откройте магазин кнопкой «Магазин» в боте',
+    loyalty: 'Лояльность', loyaltyHint: 'Каждая вещь заполняет шкалу. Заполнили — шарф в подарок.',
+    promosTitle: 'Акции', p1: 'Зимняя коллекция', p1d: 'Скидка 30% на верхнюю одежду до 31 декабря', p2: 'Промокод NUR10', p2d: 'Скидка 10% на заказ. Введите в корзине.',
+    p3: 'Бесплатная доставка', p3d: 'Пункт выдачи в Ташкенте: доставка бесплатно',
+    notif: 'Уведомления', theme: 'Светлая тема', language: 'Язык', myOrders: 'Мои заказы', logout: 'Выйти из профиля',
+    toChat: 'Заказы смотрите в чате бота', closeSoon: 'Возвращаемся в чат бота',
+  },
+  uz: {
+    catalog: 'Katalog', cart: 'Savat', promos: 'Aksiyalar', profile: 'Profil', search: 'Brendlar bo‘yicha qidiruv',
+    all: 'Hammasi', outer: 'Ustki kiyim', knit: 'Sviterlar', trousers: 'Shimlar',
+    winter: 'QISHKI KOLLEKSIYA', bannerTitle: 'Ustki kiyimga 30% chegirma', look: 'Ko‘rish →',
+    brands: 'Brendlar', news: 'Yangiliklar', nothing: 'Hech narsa topilmadi', favsTitle: 'Sevimlilar',
+    emptyFavs: 'Buyumlarni yurakcha bilan belgilang, ular shu yerda chiqadi',
+    chooseSize: 'O‘lchamni tanlang', pickSize: 'Avval o‘lchamni tanlang', add: 'Savatga qo‘shish', added: 'Savatga qo‘shildi',
+    emptyCart: 'Savat hozircha bo‘sh. Katalogdan buyum tanlang.', promo: 'Promokod', apply: 'Qo‘llash',
+    promoOk: 'Promokod qo‘llandi: −10%', promoBad: 'Promokod noto‘g‘ri',
+    delivery: 'Yetkazish', pickup: 'Topshirish punkti, Toshkent — bepul', post: 'Boshqa shaharlarga pochta orqali — 30 000 so‘m',
+    city: 'Shahar', address: 'Manzil yoki pochta bo‘limi', goods: 'Mahsulotlar', discount: 'Chegirma', deliveryCost: 'Yetkazish',
+    total: 'Jami', order: 'Buyurtma berish', free: 'bepul', sum: 'so‘m',
+    needAddress: 'Shahar va manzilni kiriting', openInBot: 'Do‘konni botdagi «Do‘kon» tugmasi orqali oching',
+    loyalty: 'Sodiqlik', loyaltyHint: 'Har bir buyum shkalani to‘ldiradi. To‘lsa — sharf sovg‘a.',
+    promosTitle: 'Aksiyalar', p1: 'Qishki kolleksiya', p1d: '31 dekabrgacha ustki kiyimga 30% chegirma', p2: 'NUR10 promokodi', p2d: 'Buyurtmaga 10% chegirma. Savatda kiriting.',
+    p3: 'Bepul yetkazish', p3d: 'Toshkentdagi topshirish punkti: yetkazish bepul',
+    notif: 'Bildirishnomalar', theme: 'Yorug‘ mavzu', language: 'Til', myOrders: 'Buyurtmalarim', logout: 'Profildan chiqish',
+    toChat: 'Buyurtmalarni bot chatida ko‘ring', closeSoon: 'Bot chatiga qaytamiz',
+  },
+}[lang];
+const tr = key => I18N[key];
+const fmt = n => n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// ---------- Состояние ----------
+// Корзину и избранное запоминаем в телефоне, чтобы они не пропадали
+const load = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch (e) { return fallback; } };
+const save = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {} };
+const state = {
+  products: [], tab: 'catalog', cat: 'all', query: '', favsOnly: false,
+  cart: load('mn_cart', []),        // [{id, size, qty}]
+  favs: load('mn_favs', []),        // [id, id, ...]
+  notif: load('mn_notif', true),
+  promoInput: '', promoOk: false, promoBad: false,
+  delivery: 'pickup', city: '', address: '',
+  modal: null, error: '',
+};
+const byId = id => state.products.find(p => p.id === id);
+const $ = id => document.getElementById(id);
+function toast(text) { const el = $('toast'); el.textContent = text; el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 1500); }
+
+function totals() {
+  const subtotal = state.cart.reduce((s, i) => s + byId(i.id).price * i.qty, 0);
+  const discount = state.promoOk ? Math.floor(subtotal * PROMO_PERCENT / 100) : 0;
+  const deliveryCost = state.delivery === 'post' ? POST_COST : 0;
+  return { subtotal, discount, deliveryCost, total: subtotal - discount + deliveryCost };
+}
+const cartCount = () => state.cart.reduce((s, i) => s + i.qty, 0);
+
+// ---------- Кусочки интерфейса ----------
+// Если в папке images лежит файл <id>.jpg, покажется фото, иначе значок
+const pic = (p, cls = '') => `<div class="pic ${cls}">${p.emoji}<img src="images/${p.id}.jpg" alt="" onerror="this.remove()"></div>`;
+const priceHtml = p => `${fmt(p.price)} ${tr('sum')}` + (p.old_price ? `<span class="old">${fmt(p.old_price)}</span>` : '');
+const heart = p => { const on = state.favs.includes(p.id); return `<button class="heart ${on ? 'on' : ''}" data-act="fav" data-id="${p.id}">${ic(ICON.heart, 16)}</button>`; };
+
+function productCard(p) {
+  return `<div class="card" data-act="open" data-id="${p.id}">${pic(p)}${heart(p)}
+    <div class="eyebrow b">${p.brand}</div><div class="n">${esc(p.name[lang])}</div><div class="p">${priceHtml(p)}</div></div>`;
+}
+
+function header() {
+  return `<div class="top"><div class="logo serif">MAISON NUR</div>
+    <div class="group"><button class="round" data-act="orders">${ic(ICON.truck, 19)}</button>
+    <button class="round" data-act="bell">${ic(ICON.bell, 19)}</button></div></div>`;
+}
+
+function filtered() {
+  const q = state.query.trim().toLowerCase();
+  return state.products.filter(p =>
+    (state.cat === 'all' || p.cat === state.cat) &&
+    (!q || (p.brand + ' ' + p.name[lang] + ' ' + p.name.ru).toLowerCase().includes(q)));
+}
+
+function renderCatalog() {
+  const list = filtered();
+  const cats = ['all', 'outer', 'knit', 'trousers'];
+  const coat = byId('maxmara-manuela');
+  return header() + `
+    <div class="search">${ic(ICON.search, 18)}<input id="query" value="${esc(state.query)}" placeholder="${tr('search')}"></div>
+    <div class="chips">${cats.map(c => `<button class="chip ${state.cat === c ? 'on' : ''}" data-act="cat" data-c="${c}">${tr(c)}</button>`).join('')}</div>
+    ${state.cat === 'all' && !state.query ? `
+      <div class="banner" data-act="cat" data-c="outer">
+        <div class="t"><div class="eyebrow">${tr('winter')}</div><b class="serif">${tr('bannerTitle')}</b><span class="go">${tr('look')}</span></div>
+        ${coat ? pic(coat, '') .replace('class="pic ', 'class="pic ').replace('<div class="pic ', '<div style="width:116px;height:150px;border-radius:14px" class="pic ') : ''}
+      </div>
+      <h2 class="serif">${tr('brands')}</h2>
+      <div class="brands">${state.products.map(p => `<button class="brand" data-act="open" data-id="${p.id}">
+        ${pic(p, 'ring')}<span>${p.brand.split(' ').map(w => w[0] + w.slice(1).toLowerCase()).join(' ').replace('Brunello Cucinelli', 'Cucinelli')}</span></button>`).join('')}</div>
+      <h2 class="serif">${tr('news')}</h2>` : '<div style="height:6px"></div>'}
+    ${list.length ? `<div class="grid">${list.map(productCard).join('')}</div>` : `<div class="empty">${tr('nothing')}</div>`}`;
+}
+
+function renderPromos() {
+  return `<h1 class="serif">${tr('promosTitle')}</h1>
+    <div class="promo-card hot"><div class="eyebrow">${tr('winter')}</div><b class="serif" style="font-size:20px">${tr('p1')}</b><span class="muted" style="font-size:13px">${tr('p1d')}</span></div>
+    <div class="promo-card"><div class="eyebrow">${tr('promo').toUpperCase()}</div><b>${tr('p2')}</b><span class="muted" style="font-size:13px">${tr('p2d')}</span></div>
+    <div class="promo-card"><div class="eyebrow">${tr('delivery').toUpperCase()}</div><b>${tr('p3')}</b><span class="muted" style="font-size:13px">${tr('p3d')}</span></div>`;
+}
+
+function renderProfile() {
+  const favs = state.products.filter(p => state.favs.includes(p.id));
+  return `<h1 class="serif">${tr('profile')}</h1>
+    <div class="set"><span>${tr('notif')}</span><button class="toggle ${state.notif ? 'on' : ''}" data-act="notif"></button></div>
+    <div class="set" style="opacity:.8"><span>${tr('theme')}</span><span class="gold">${ic(ICON.arrow, 18)}</span></div>
+    <label class="l">${tr('language')}</label>
+    <div class="langs"><span class="${lang === 'ru' ? 'on' : ''}">Русский</span><span class="${lang === 'uz' ? 'on' : ''}">Oʻzbekcha</span><span>English</span></div>
+    <button class="set" data-act="orders"><span>${tr('myOrders')}</span><span class="gold">${ic(ICON.arrow, 18)}</span></button>
+    <div class="loy"><div class="row between"><b>⭐ ${tr('loyalty')}</b><span class="muted" style="font-size:13px">${loyaltyPoints} / ${GOAL}</span></div>
+      <div class="bar">${Array.from({ length: GOAL }, (_, i) => `<i class="${i < loyaltyPoints ? 'on' : ''}"></i>`).join('')}</div>
+      <div class="muted" style="font-size:12px">${tr('loyaltyHint')}</div></div>
+    <h2 class="serif" style="font-size:18px">${tr('favsTitle')}</h2>
+    ${favs.length ? `<div class="grid">${favs.map(productCard).join('')}</div>` : `<div class="muted" style="font-size:13px">${tr('emptyFavs')}</div>`}
+    <button class="btn ghost" style="margin-top:24px" data-act="logout">${tr('logout')}</button>`;
+}
+
+function renderCart() {
+  const bar = `<div class="bar">${Array.from({ length: GOAL }, (_, i) => `<i class="${i < loyaltyPoints ? 'on' : ''}"></i>`).join('')}</div>`;
+  const loyalty = `<div class="loy"><div class="row between"><b>⭐ ${tr('loyalty')}</b><span class="muted" style="font-size:13px">${loyaltyPoints} / ${GOAL}</span></div>${bar}<div class="muted" style="font-size:12px">${tr('loyaltyHint')}</div></div>`;
+  if (!state.cart.length) return `<h1 class="serif">${tr('cart')}</h1>${loyalty}<div class="empty">${tr('emptyCart')}</div>`;
+
+  const items = state.cart.map((it, i) => {
+    const p = byId(it.id);
+    return `<div class="item">${pic(p)}
+      <div class="info"><div class="eyebrow">${p.brand}</div><div class="nm">${esc(p.name[lang])}</div>
+        <div class="muted" style="font-size:12px">${it.size} · ${fmt(p.price * it.qty)} ${tr('sum')}</div></div>
+      <div class="qty"><button data-act="qty" data-i="${i}" data-d="-1">−</button><span>${it.qty}</span>
+        <button class="plus" data-act="qty" data-i="${i}" data-d="1">+</button></div></div>`;
+  }).join('');
+
+  const t = totals(), post = state.delivery === 'post';
+  const promoMsg = state.promoOk ? `<div class="msg-ok">${tr('promoOk')}</div>` : state.promoBad ? `<div class="msg-bad">${tr('promoBad')}</div>` : '';
+  return `<h1 class="serif">${tr('cart')}</h1>${loyalty}${items}
+    <label class="l">${tr('promo')}</label>
+    <div class="promo ${state.promoOk ? 'ok' : ''}"><input id="promoInput" value="${esc(state.promoInput)}" placeholder="NUR10" autocapitalize="characters">
+      <button class="btn sm" data-act="promo">${tr('apply')}</button></div>${promoMsg}
+    <label class="l">${tr('delivery')}</label>
+    <div class="choice ${!post ? 'on' : ''}" data-act="del" data-v="pickup">${!post ? '●' : '○'}&nbsp; ${tr('pickup')}</div>
+    <div class="choice ${post ? 'on' : ''}" data-act="del" data-v="post">${post ? '●' : '○'}&nbsp; ${tr('post')}</div>
+    ${post ? `<label class="l">${tr('city')}</label><input class="f" id="city" value="${esc(state.city)}" list="cities">
+      <datalist id="cities">${['Самарканд','Бухара','Андижан','Наманган','Фергана','Коканд','Карши','Нукус','Ургенч','Термез','Навои','Джизак','Гулистан','Шахрисабз','Маргилан','Чирчик','Ангрен','Алмалык'].map(c => `<option value="${c}">`).join('')}</datalist>
+      <label class="l">${tr('address')}</label><input class="f" id="address" value="${esc(state.address)}">` : ''}
+    <div class="sum" style="margin:20px 0 4px">
+      <div><span>${tr('goods')}</span><span>${fmt(t.subtotal)} ${tr('sum')}</span></div>
+      <div><span>${tr('discount')}</span><span>−${fmt(t.discount)} ${tr('sum')}</span></div>
+      <div><span>${tr('deliveryCost')}</span><span>${t.deliveryCost ? fmt(t.deliveryCost) + ' ' + tr('sum') : tr('free')}</span></div>
+      <div class="tot"><span>${tr('total')}</span><span>${fmt(t.total)} ${tr('sum')}</span></div></div>
+    ${state.error ? `<div class="msg-bad">${state.error}</div>` : ''}
+    <button class="btn" style="margin-top:14px" data-act="checkout">${tr('order')}</button>`;
+}
+
+function renderModal() {
+  const m = state.modal, el = $('modal');
+  if (!m) { el.classList.remove('open'); el.innerHTML = ''; return; }
+  const p = byId(m.id), on = state.favs.includes(p.id);
+  el.innerHTML = `<button class="back" data-act="close">← ${tr('catalog')}</button>
+    ${pic(p)}
+    <div class="eyebrow">${p.brand}</div>
+    <h1 class="serif" style="margin:6px 0 8px;font-size:26px">${esc(p.name[lang])}</h1>
+    <div class="gold" style="font-size:18px;font-weight:600">${priceHtml(p)}</div>
+    <p class="muted" style="font-size:14px;line-height:1.55;margin:12px 0 4px">${esc(p.desc[lang])}</p>
+    <label class="l">${tr('chooseSize')}</label>
+    <div class="sizes">${p.sizes.map(s => `<button class="size ${m.size === s ? 'on' : ''}" data-act="size" data-s="${s}">${s}</button>`).join('')}</div>
+    <div class="row" style="margin-top:24px">
+      <button class="btn" data-act="add">${tr('add')}</button>
+      <button class="btn ghost" data-act="fav" data-id="${p.id}" style="width:58px;padding:14px;color:${on ? 'var(--gold)' : 'var(--text)'}">${ic(ICON.heart, 20).replace('fill="none"', on ? 'fill="currentColor"' : 'fill="none"')}</button>
+    </div>`;
+  el.classList.add('open');
+  el.scrollTop = 0;
+}
+
+function renderNav() {
+  const tabs = [['catalog', ICON.grid, tr('catalog')], ['cart', ICON.bag, tr('cart')], ['promos', ICON.tag, tr('promos')], ['profile', ICON.user, tr('profile')]];
+  $('nav').innerHTML = tabs.map(([id, icon, label]) =>
+    `<button class="${state.tab === id ? 'on' : ''}" data-act="tab" data-t="${id}">${ic(icon)}${id === 'cart' && cartCount() ? `<i class="badge">${cartCount()}</i>` : ''}${label}</button>`).join('');
+}
+
+function render() {
+  const views = { catalog: renderCatalog, cart: renderCart, promos: renderPromos, profile: renderProfile };
+  $('view').innerHTML = views[state.tab]();
+  renderNav(); renderModal();
+}
+
+// ---------- Действия ----------
+function addToCart() {
+  const m = state.modal;
+  if (!m.size) { toast(tr('pickSize')); return; }
+  const found = state.cart.find(i => i.id === m.id && i.size === m.size);
+  if (found) found.qty = Math.min(found.qty + 1, 10);
+  else state.cart.push({ id: m.id, size: m.size, qty: 1 });   // можно добавлять сколько угодно разных вещей
+  save('mn_cart', state.cart);
+  state.modal = null; render(); toast(tr('added'));
+}
+
+function checkout() {
+  if (!state.cart.length) return;
+  if (state.delivery === 'post' && (!state.city.trim() || !state.address.trim())) { state.error = tr('needAddress'); render(); return; }
+  if (!tg || !tg.initData) { state.error = tr('openInBot'); render(); return; }
+  const order = {
+    items: state.cart.map(i => ({ id: i.id, size: i.size, qty: i.qty })),
+    promo: state.promoOk ? PROMO : '',
+    delivery: { type: state.delivery, city: state.city.trim(), address: state.address.trim() },
+  };
+  state.cart = []; save('mn_cart', state.cart);
+  tg.sendData(JSON.stringify(order));   // заказ уходит боту, мини-приложение закроется
+}
+
+function backToChat(message) { toast(message); setTimeout(() => { if (tg) tg.close(); }, 900); }
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const d = el.dataset;
+  switch (d.act) {
+    case 'tab': state.tab = d.t; state.error = ''; state.modal = null; render(); window.scrollTo(0, 0); break;
+    case 'cat': state.cat = d.c; state.query = ''; state.tab = 'catalog'; render(); break;
+    case 'open': state.modal = { id: d.id, size: null }; render(); break;
+    case 'close': state.modal = null; render(); break;
+    case 'size': state.modal.size = d.s; renderModal(); break;
+    case 'add': addToCart(); break;
+    case 'fav': {
+      e.stopPropagation();
+      const i = state.favs.indexOf(d.id);
+      if (i >= 0) state.favs.splice(i, 1); else state.favs.push(d.id);
+      save('mn_favs', state.favs); render(); break;
+    }
+    case 'qty': {
+      const it = state.cart[+d.i]; it.qty = Math.min(it.qty + +d.d, 10);
+      if (it.qty < 1) state.cart.splice(+d.i, 1);
+      save('mn_cart', state.cart); render(); break;
+    }
+    case 'promo': state.promoOk = state.promoInput.trim().toUpperCase() === PROMO; state.promoBad = !state.promoOk; render(); break;
+    case 'del': state.delivery = d.v; state.error = ''; render(); break;
+    case 'checkout': checkout(); break;
+    case 'bell': state.tab = 'promos'; render(); window.scrollTo(0, 0); break;
+    case 'orders': backToChat(tr('toChat')); break;
+    case 'logout': backToChat(tr('closeSoon')); break;
+    case 'notif': state.notif = !state.notif; save('mn_notif', state.notif); render(); break;
+  }
+});
+
+// Текст в полях запоминаем, чтобы он не пропадал при обновлении экрана
+document.addEventListener('input', e => {
+  const id = e.target.id;
+  if (id === 'query') {
+    // для поиска перерисовываем только список товаров, чтобы клавиатура не закрывалась
+    state.query = e.target.value;
+    const pos = e.target.selectionStart;
+    render();
+    const q = $('query'); if (q) { q.focus(); q.setSelectionRange(pos, pos); }
+  } else if (['promoInput', 'city', 'address'].includes(id)) state[id] = e.target.value;
+});
+
+// ---------- Запуск ----------
+fetch('products.json').then(r => r.json()).then(list => {
+  state.products = list;
+  state.cart = state.cart.filter(i => list.some(p => p.id === i.id));   // убираем товары, которых больше нет
+  state.favs = state.favs.filter(id => list.some(p => p.id === id));
+  render();
+});
+</script>
+</body>
+</html>

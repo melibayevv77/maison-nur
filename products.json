@@ -1,0 +1,88 @@
+[
+  {
+    "id": "moncler-maya",
+    "brand": "MONCLER",
+    "emoji": "🧥",
+    "name": {
+      "ru": "Пуховик Maya",
+      "uz": "Maya pufakli kurtka"
+    },
+    "price": 6300000,
+    "old_price": 9000000,
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ],
+    "desc": {
+      "ru": "Короткий стёганый пуховик с капюшоном. Глубокий чёрный цвет, молния спереди и боковые карманы.",
+      "uz": "Kapyushonli qisqa pufakli kurtka. Chuqur qora rang, oldida zamok va yon cho‘ntaklar."
+    },
+    "cat": "outer"
+  },
+  {
+    "id": "loro-piana-sweater",
+    "brand": "LORO PIANA",
+    "emoji": "🧶",
+    "name": {
+      "ru": "Кашемировый свитер",
+      "uz": "Kashmir sviter"
+    },
+    "price": 2400000,
+    "old_price": null,
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "desc": {
+      "ru": "Мягкий кашемировый свитер с высоким воротом цвета слоновой кости. Легко сочетается с брюками и пальто.",
+      "uz": "Yumshoq kashmir sviter, baland yoqali, fil suyagi rangida. Shim va palto bilan yaxshi mos keladi."
+    },
+    "cat": "knit"
+  },
+  {
+    "id": "cucinelli-trousers",
+    "brand": "BRUNELLO CUCINELLI",
+    "emoji": "👖",
+    "name": {
+      "ru": "Шерстяные брюки",
+      "uz": "Jun shim"
+    },
+    "price": 3100000,
+    "old_price": null,
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "desc": {
+      "ru": "Классические шерстяные брюки прямого кроя со стрелками. Для офиса и вечерних выходов.",
+      "uz": "O‘q chiziqli klassik jun shim, to‘g‘ri kesim. Ofis va kechki chiqishlar uchun."
+    },
+    "cat": "trousers"
+  },
+  {
+    "id": "maxmara-manuela",
+    "brand": "MAX MARA",
+    "emoji": "🧥",
+    "name": {
+      "ru": "Пальто Manuela",
+      "uz": "Manuela palto"
+    },
+    "price": 8400000,
+    "old_price": 12000000,
+    "sizes": [
+      "M",
+      "L"
+    ],
+    "desc": {
+      "ru": "Длинное пальто песочного цвета с поясом и широкими лацканами. Элегантный силуэт на запах.",
+      "uz": "Qum rangidagi uzun palto, kamar va keng yoqali. Nafis o‘raluvchi siluet."
+    },
+    "cat": "outer"
+  }
+]
